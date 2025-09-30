@@ -1,0 +1,29 @@
+# Core dependencies - cross-platform compatible
+numpy>=1.21.0,<1.25.0
+pandas>=2.0.0,<2.1.0
+scipy>=1.10.0,<1.11.0
+matplotlib>=3.7.0,<3.8.0
+seaborn>=0.13.0,<0.14.0
+networkx>=3.1,<3.2
+tqdm>=4.66.0
+scikit-learn>=1.3.0,<1.4.0
+
+
+
+
+
+# Utility libraries
+sympy>=1.13.0
+joblib>=1.4.0
+packaging>=24.0
+python-dateutil>=2.9.0
+pytz>=2024.1
+
+# Intel optimizations (Linux only)
+# Uncomment if running on Intel hardware with Intel Python Distribution
+# intel-scipy==1.7.3
+# mkl==2024.2.2
+# mkl-fft==1.3.1
+# mkl-random==1.2.2
+# mkl-umath==0.1.1
+# intel-openmp==2024.2.1
