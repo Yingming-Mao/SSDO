@@ -859,7 +859,7 @@ class Routing:
                     edge_lu += path_weights[f'w_{src}_{dst}_{k}'] * demand[src][dst] / float( self.topology.edges[edge]['capacity'])
                 except KeyError as e:
                     print(f"KeyError: {e} not found in path_weights")
-                    # 你也可以根据需要采取一些其他措施，比如跳过这一步、使用默认值、或终止程序
+                    # You can also take other actions as needed, such as skipping this step, using a default value, or terminating the program
 
                 edge_lu += path_weights[f'w_{src}_{dst}_{k}'] * demand[src][dst] / float(
                     self.topology.edges[edge]['capacity'])
@@ -996,10 +996,10 @@ class Routing:
         pairs = []
         points_info = []
         for point, count in start_counts.items():
-            points_info.append((count, point, True))  # True 表示是起点
+            points_info.append((count, point, True))  # True indicates a start node
         for point, count in end_counts.items():
-            if point not in start_counts:  # 只添加终点未在起点出现的点
-                points_info.append((count, point, False))  # False 表示是终点
+            if point not in start_counts:  # Only add endpoints not already present as start nodes
+                points_info.append((count, point, False))  # False indicates an end node
 
         points_info.sort(key=lambda x: (-x[0], x[2]))
 
@@ -1110,23 +1110,23 @@ class Routing:
 
     def get_communication_pairs_for_high_bandwidth_edges(self, high_bandwidth_edges):
 
-        # 获取 PathtoEdge 矩阵和 SDtoPath 矩阵
+        # Retrieve the PathtoEdge and SDtoPath matrices
         PathtoEdge = self.PathtoEdge  # |Φ| x |E|
         SDtoPath = self.SDtoPath  # |Ω| x |Φ|
 
-        # 找出哪些列(边)在 high_bandwidth_edges 中
+        # Identify which columns (edges) are present in high_bandwidth_edges
         edge_indices = [self.edge_list[tuple(edge)] for edge in high_bandwidth_edges if tuple(edge) in self.edge_list]
 
-        # 根据高带宽的边选择相应的路径
-        # 对应列 edge_indices 中的 1 表示某条路径经过了该高带宽边
+        # Select paths corresponding to the high-bandwidth edges
+        # A value of 1 in edge_indices indicates the path traverses the high-bandwidth edge
         # PathtoEdge.toarray()
         # PathtoEdge_csc = PathtoEdge.tocsc()
         PathtoEdge_csc = PathtoEdge
 
-        # 假设 edge_indices 是一个包含高带宽边索引的列表
-        # 例如：edge_indices = [12862, 7760, 18563, ...]
+        # Assume edge_indices is a list of high-bandwidth edge indices
+        # Example: edge_indices = [12862, 7760, 18563, ...]
 
-        # 切片列并检查路径是否经过这些边
+        # Slice the columns and check whether paths traverse these edges
         # high_bandwidth_paths = np.any(PathtoEdge_csc[:, edge_indices].toarray(), axis=1)
         high_bandwidth_paths=[self.EdgeToPath_dict[edge] for edge in edge_indices]
         high_bandwidth_paths = []
@@ -1135,19 +1135,19 @@ class Routing:
         high_bandwidth_pairs = [self.PathtoSD_dict[p] for p in high_bandwidth_paths]
         # high_bandwidth_paths = np.any(self.PathtoEdge_T_sparse[edge_indices,:],axis=0)
         # high_bandwidth_paths = np.where(PathtoEdge_csc[:, edge_indices])[0]
-        # # high_bandwidth_paths = np.any(PathtoEdge[:, edge_indices], axis=1)  # 选择经过高带宽边的路径
+        # # high_bandwidth_paths = np.any(PathtoEdge[:, edge_indices], axis=1)  # Select paths that traverse the high-bandwidth edges
 
-        # # 根据高带宽路径，选择对应的通信对
-        # # 通过 SDtoPath 矩阵筛选出使用这些高带宽路径的通信对
+        # # Select the communication pairs corresponding to high-bandwidth paths
+        # # Filter communication pairs using these high-bandwidth paths via the SDtoPath matrix
         # # high_bandwidth_pairs = np.any(SDtoPath[:, high_bandwidth_paths], axis=1)
         # # SDtoPath_csc = SDtoPath.tocsc()
         # SDtoPath_csc = SDtoPath
 
-        # # 假设 high_bandwidth_paths 是一个布尔数组，指示哪些边为高带宽边
-        # # 或者是一个高带宽路径索引的列表
-        # # 例如：high_bandwidth_paths = [0, 1, 5, ...]
+        # # Assume high_bandwidth_paths is a boolean array indicating high-bandwidth edges
+        # # Alternatively, treat it as a list of high-bandwidth path indices
+        # # Example: high_bandwidth_paths = [0, 1, 5, ...]
 
-        # # 对这些列切片并检查路径是否经过这些高带宽路径
+        # # Slice those columns and check whether paths traverse the high-bandwidth paths
         # # high_bandwidth_pairs = np.any(SDtoPath_csc[:, high_bandwidth_paths].toarray(), axis=1)
         # high_bandwidth_pairs = np.where(SDtoPath_csc[:, high_bandwidth_paths].toarray())[0]
 
@@ -1156,107 +1156,107 @@ class Routing:
         #          is_high_bandwidth]
         # pairs = [tuple(edge) for edge in high_bandwidth_edges] + pairs
         
-        # # 统计高带宽边中每个节点出现的频率
+        # # Count how frequently each node appears among high-bandwidth edges
         # node_counts = Counter()
         # for edge in high_bandwidth_edges:
-        #     node_counts[edge[0]] += 1  # 起点
-        #     node_counts[edge[1]] += 1  # 终点
+        #     node_counts[edge[0]] += 1  # Start node
+        #     node_counts[edge[1]] += 1  # End node
 
-        # # 创建一个排序的节点列表，优先节点出现次数高的
+        # # Create a sorted node list prioritizing higher frequencies
         # sorted_nodes = sorted(node_counts.items(), key=lambda x: x[1], reverse=True)
         # sorted_nodes = [node[0] for node in sorted_nodes]
 
-        # # 按照高频节点的顺序对通信对进行排序
+        # # Sort communication pairs according to the high-frequency nodes
         # sorted_pairs = []
         # for node in sorted_nodes:
         #     for pair in pairs:
-        #         if node in pair:  # 如果通信对包含该节点
+        #         if node in pair:  # If the communication pair contains the node
         #             sorted_pairs.append(pair)
 
         return pairs
 
     def initialize_flow_split_matrix_with_numpy(self):
         """
-        使用 numpy 初始化分流比矩阵。
-        如果有直连路径，设置直连路径的比例为1，其他为0；
-        如果没有直连路径，则均分路径的比例。
+        Initialize the flow-split matrix using NumPy.
+        If a direct path exists, set its ratio to 1 and the others to 0;
+        if no direct path exists, evenly split the ratios among the paths.
 
         Args:
-            topology: 包含节点数量和容量矩阵的拓扑结构对象。
-            candidate_path (defaultdict): 包含所有节点对的候选路径集合。
+            topology: Topology object containing the number of nodes and the capacity matrix.
+            candidate_path (defaultdict): Candidate path sets for all node pairs.
 
         Returns:
-            f: 三维分流比矩阵，形状为 (N, N, max_num_paths)，其中 max_num_paths 是从 i 到 j 的最大路径数。
-            flow_ratio_matrix: 包含分流比矩阵的变量名列表，如 w_i_j_k。
+            f: 3D flow-split matrix of shape ``(N, N, max_num_paths)``, where ``max_num_paths`` is the maximum number of paths from i to j.
+            flow_ratio_matrix: List of variable names in the flow-split matrix, such as ``w_i_j_k``.
         """
         topology = self.topology
         candidate_path = self.candidate_path
         N = topology.number_of_nodes()
 
-        # 获取所有节点对中的最大路径数，来初始化f矩阵的第三维度
+        # Obtain the maximum path count among node pairs to initialize the third dimension of ``f``
         max_num_paths = max(len(paths) for paths in candidate_path.values())
 
-        # 使用 numpy 初始化分流比矩阵，形状为 (N, N, max_num_paths)
+        # Use NumPy to initialize the flow-split matrix with shape ``(N, N, max_num_paths)``
         f = np.zeros((N, N, max_num_paths), dtype=float)
 
-        # 遍历每个通信对 (i, j) 和其对应的候选路径
+        # Iterate through each communication pair ``(i, j)`` and its candidate paths
         for (i, j), paths in candidate_path.items():
             if i == j:
                 continue
 
-            num_paths = len(paths)  # 从 i 到 j 的路径数量
+            num_paths = len(paths)  # Number of paths from i to j
             if num_paths == 0:
-                print(f"节点对 ({i}, {j}) 没有候选路径")
+                print(f"No candidate paths for node pair ({i}, {j})")
                 continue
 
-            # 检查是否有直连路径
+            # Check whether a direct path exists
             direct_path_found = False
             for k, path in enumerate(paths):
                 if len(path) == 2 and path[0] == i and path[1] == j:
-                    # 如果有直连路径，将其分流比设为1，其他路径设为0
-                    f[i, j, :] = 0  # 重置所有路径的比例为0
-                    f[i, j, k] = 1  # 直连路径的分流比为1
+                    # If a direct path exists, set its ratio to 1 and others to 0
+                    f[i, j, :] = 0  # Reset all path ratios to 0
+                    f[i, j, k] = 1  # Set the direct path ratio to 1
                     direct_path_found = True
-                    break  # 找到直连路径后停止检查
+                    break  # Stop once the direct path is found
 
             if not direct_path_found:
-                # 如果没有直连路径，均分每条路径的比例
-                f[i, j, :num_paths] = 1 / num_paths  # 均分路径比例
+                # If no direct path exists, distribute ratios evenly
+                f[i, j, :num_paths] = 1 / num_paths  # Evenly split the path ratios
         return f
 
     def initialize_flow_split_matrix_randomly(self):
         """
-        随机初始化分流比矩阵。
-        对于每个通信对 (i, j)，为其候选路径随机生成分流比，确保每个路径的分流比和为1。
+        Randomly initialize the flow-split matrix.
+        For each communication pair ``(i, j)``, randomly generate split ratios for candidate paths so that they sum to 1.
 
         Returns:
-            f: 三维分流比矩阵，形状为 (N, N, max_num_paths)，其中 max_num_paths 是从 i 到 j 的最大路径数。
+            f: 3D flow-split matrix of shape ``(N, N, max_num_paths)``, where ``max_num_paths`` is the maximum number of paths from i to j.
         """
         topology = self.topology
         candidate_path = self.candidate_path
         N = topology.number_of_nodes()
 
-        # 获取所有节点对中的最大路径数，来初始化f矩阵的第三维度
+        # Obtain the maximum path count among node pairs to initialize the third dimension of ``f``
         max_num_paths = max(len(paths) for paths in candidate_path.values())
 
-        # 使用 numpy 初始化分流比矩阵，形状为 (N, N, max_num_paths)
+        # Use NumPy to initialize the flow-split matrix with shape ``(N, N, max_num_paths)``
         f = np.zeros((N, N, max_num_paths), dtype=float)
 
-        # 遍历每个通信对 (i, j) 和其对应的候选路径
+        # Iterate through each communication pair ``(i, j)`` and its candidate paths
         for (i, j), paths in candidate_path.items():
             if i == j:
                 continue
 
-            num_paths = len(paths)  # 从 i 到 j 的路径数量
+            num_paths = len(paths)  # Number of paths from i to j
             if num_paths == 0:
-                print(f"节点对 ({i}, {j}) 没有候选路径")
+                print(f"No candidate paths for node pair ({i}, {j})")
                 continue
 
-            # 生成 num_paths 个随机数，并将其归一化
+            # Generate ``num_paths`` random values and normalize them
             random_weights = np.random.rand(num_paths)
-            random_weights /= random_weights.sum()  # 确保所有分流比之和为 1
+            random_weights /= random_weights.sum()  # Ensure the ratios sum to 1
 
-            # 将生成的随机分流比赋值给分流比矩阵
+            # Assign the generated random ratios to the flow-split matrix
             f[i, j, :num_paths] = random_weights
 
         return f
@@ -1276,17 +1276,17 @@ class Routing:
         row_index = 0
         for i in range(N):
             for j in range(N):
-                # 仅添加 topology 中已有的边
+                # Add only edges that exist in the topology
                 if i !=j:
                     SD_pair_to_row[(i, j)] = row_index
-                    self.row_to_SD_pair[row_index] = (i, j)  # 构建反向映射
+                    self.row_to_SD_pair[row_index] = (i, j)  # Build the reverse mapping
                     row_index += 1
                     paths = self.candidate_path[(i, j)]
 
                     all_paths.extend(paths)
 
                 if self.topology.has_edge(i, j):
-                    all_edges.append((i, j))  # 添加 topology 中的边
+                    all_edges.append((i, j))  # Append edges from the topology
 
         edge_list = {edge: idx for idx, edge in enumerate(all_edges)}
         path_to_index = {tuple(path): idx for idx, path in enumerate(all_paths)}
@@ -1295,22 +1295,22 @@ class Routing:
         num_paths = len(all_paths)
         num_SD_pairs = len(SD_pair_to_row)
         
-        # 创建一个全为0的二维矩阵
+        # Create a zero-filled 2D matrix
         from scipy.sparse import lil_matrix
         self.SDtoPath = lil_matrix((num_SD_pairs, num_paths), dtype=np.int0)
         
         SDtoPath_dict = {}
 
-    # 批量构建非零元素
+    # Batch-build the non-zero elements
         self.PathtoSD_dict = {}
         for (i, j), row_idx in SD_pair_to_row.items():
-            paths = self.candidate_path[(i, j)]  # 获取候选路径
-            SDtoPath_dict[row_idx] = []  # 初始化字典条目
+            paths = self.candidate_path[(i, j)]  # Retrieve candidate paths
+            SDtoPath_dict[row_idx] = []  # Initialize the dictionary entry
             
             for path in paths:
-                path_idx = path_to_index[tuple(path)]  # 找到路径对应的列索引
-                self.SDtoPath[row_idx, path_idx] = 1  # 在稀疏矩阵中设置值
-                SDtoPath_dict[row_idx].append(path_idx)  # 更新字典
+                path_idx = path_to_index[tuple(path)]  # Find the column index corresponding to the path
+                self.SDtoPath[row_idx, path_idx] = 1  # Set the value in the sparse matrix
+                SDtoPath_dict[row_idx].append(path_idx)  # Update the dictionary
                 self.PathtoSD_dict[path_idx]=row_idx
 
     
@@ -1318,7 +1318,7 @@ class Routing:
         # 3. Build the PathtoEdge matrix (|Φ| x |E|)
         num_edges = len(edge_list)
 
-        # 创建一个全为0的二维矩阵
+        # Create a zero-filled 2D matrix
         self.EdgeToPath_dict = defaultdict(list)  
         self.PathtoEdge_T_sparse = lil_matrix(( num_edges,num_paths), dtype=np.float32)
         PathtoEdge = np.zeros((num_paths, num_edges), dtype=int)
@@ -1338,56 +1338,56 @@ class Routing:
 
     def calculate_bandwidth_utilization_path(self, traffic_matrix):
         """
-        基于新的矩阵结构和路径分流比 f 计算带宽利用率。
+        Compute bandwidth utilization based on the new matrix structure and flow-split matrix ``f``.
 
         Args:
-            traffic_matrix: 流量需求矩阵，表示每对通信对之间的流量需求。
+            traffic_matrix: Traffic demand matrix representing demand between each communication pair.
 
         Returns:
-            utilization: 带宽利用率矩阵，表示每条链路的利用率。
+            utilization: Bandwidth utilization matrix representing utilization of each link.
         """
-        # 构造 SDtoPath 和 PathtoEdge 矩阵
+        # Construct the SDtoPath and PathtoEdge matrices
 
-        # 通过三维掩码选择非对角线的 (i, j, :) 元素
-        R = self.f[self.mask_3d]  # 将路径分流比矩阵 f 扁平化
-        DM = traffic_matrix[self.mask].flatten()  # 根据掩码提取非对角线元素，并展平
+        # Select off-diagonal ``(i, j, :)`` elements using the 3D mask
+        R = self.f[self.mask_3d]  # Flatten the flow-split matrix ``f``
+        DM = traffic_matrix[self.mask].flatten()  # Extract and flatten the off-diagonal elements according to the mask
 
-        # 提前对链路容量矩阵 C 处理 0 值，避免除以 0
+        # Preprocess the capacity matrix ``C`` to avoid dividing by zero
         C = self.C
-        C = np.where(C == 0, 1e-9, C)  # 将 0 替换为一个很小的值
+        C = np.where(C == 0, 1e-9, C)  # Replace zeros with a very small value
 
-        # 计算每条路径上的流量：FlowOnPath = SDtoPath^T × DM ⊙ R
+        # Compute per-path traffic: FlowOnPath = SDtoPath^T × DM ⊙ R
 
 
         
         FlowOnPath = np.zeros(len(R))
-        # 进行矩阵乘法
+        # Perform matrix multiplication
         for i in range(len(DM)):
             
             FlowOnPath[self.SDtoPath_dict[i]] = DM[i]
 
         # FlowOnPath = self.SDtoPath_sparse.T.dot(DM)
 
-        # 与 R 矩阵相乘
+        # Multiply by the ``R`` matrix
         FlowOnPath = FlowOnPath * R
         
         
         # FlowOnPath = (SDtoPath.T @ DM) * R
 
-        # 将 PathtoEdge 转换为稠密矩阵（如果它是稀疏矩阵）
+        # Convert PathtoEdge to a dense matrix if it is sparse
         # if isinstance(PathtoEdge, sparse.spmatrix):
         #     PathtoEdge = PathtoEdge.toarray()
 
         # FlowOnEdge = np.zeros(len(C))
-        # # 计算链路流量
+        # # Compute link traffic
         # for i in range(len(FlowOnPath)):
         #     FlowOnEdge[self.PathtoEdge_dict[i]]+=FlowOnPath[i]
         # FlowOnEdge = PathtoEdge.T @ FlowOnPath
         FlowOnEdge = self.PathtoEdge_T_sparse @ FlowOnPath
-        # 计算每条链路的带宽利用率
+        # Compute bandwidth utilization for each link
         utilization = FlowOnEdge / C
 
-        # 恢复原始形状的矩阵
+        # Restore the matrix to its original shape
         utilization_full = np.zeros(traffic_matrix.shape)
         utilization_full[self.uti_restore] = utilization
 
@@ -1395,41 +1395,41 @@ class Routing:
 
     def calculate_flatten_mask(self):
         f_shape = self.f.shape
-        N = f_shape[0]  # 假设 f 是一个 N x N x K 的三维数组
-        K = f_shape[2]  # 第三维度，表示路径数
+        N = f_shape[0]  # Assume f is an N x N x K 3D array
+        K = f_shape[2]  # Third dimension representing the number of paths
 
-        # 生成二维掩码，去除 (i, i)
+        # Generate a 2D mask excluding diagonal elements ``(i, i)``
         mask_2d = ~np.eye(N, dtype=bool)
 
-        # 创建一个三维掩码，初始化为全 False
+        # Create a 3D mask initialized to all False
         mask_3d = np.zeros_like(self.f, dtype=bool)
 
         for i in range(N):
             for j in range(N):
-                if mask_2d[i, j]:  # 只处理非对角线元素
-                    # 获取 (i, j) 对应的路径数，通过 self.candidate_path[(i, j)]
+                if mask_2d[i, j]:  # Only process off-diagonal elements
+                    # Obtain the number of paths for ``(i, j)`` via ``self.candidate_path[(i, j)]``
                     if (i, j) in self.candidate_path:
-                        path_count = len(self.candidate_path[(i, j)])  # 获取路径数
+                        path_count = len(self.candidate_path[(i, j)])  # Number of paths
                         if path_count > 0:
-                            # 将三维掩码中的前 path_count 个路径标记为 True
+                            # Mark the first ``path_count`` paths as True in the 3D mask
                             mask_3d[i, j, :path_count] = True
 
-        # 将掩码保存到 self
+        # Store the mask on ``self``
         self.mask_3d = mask_3d
-        # 创建一个布尔掩码，去掉对角线
+        # Create a boolean mask that removes the diagonal
         self.mask = ~np.eye(N, dtype=bool)
 
     def flatten_f(self, f):
         f_shape = f.shape
-        N = f_shape[0]  # 假设 f 是一个 N x N x K 的三维数组
+        N = f_shape[0]  # Assume f is an N x N x K 3D array
 
-        mask_2d = ~np.eye(N, dtype=bool)  # 生成二维掩码，去除 (i, i)
+        mask_2d = ~np.eye(N, dtype=bool)  # Generate a 2D mask excluding diagonal elements ``(i, i)``
 
-        # 扩展为三维掩码，第三维度与前两维相同的元素被过滤
+        # Expand to a 3D mask, filtering elements whose third dimension aligns with the first two
         mask_3d = np.repeat(mask_2d[:, :, np.newaxis], f.shape[2], axis=2)
 
-        # 通过三维掩码选择非对角线的 (i, j, :) 元素
+        # Select off-diagonal ``(i, j, :)`` elements using the 3D mask
         f_filtered = f[mask_3d]
-        # 展平非对角线部分
+        # Flatten the off-diagonal portion
         flattened_f = f_filtered.flatten()
         return flattened_f

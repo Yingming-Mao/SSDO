@@ -100,13 +100,13 @@ def Get_common_cases_tms(hist_tms):
 
 def restore_flattened_to_original(flattened_f, original_shape, mask_3d):
     import scipy.sparse as sp
-    # 创建一个与原始 f 形状相同的空数组，用于恢复数据
+    # Create an empty array with the same shape as the original ``f`` for restoration
     restored_f = np.zeros(original_shape)
 
-    # 将展平后的数据根据掩码填回原数组
+    # Restore flattened data back into the original array based on the mask
     if isinstance(flattened_f, np.matrix):
         restored_f[mask_3d] = flattened_f.A.flatten()
-    elif isinstance(flattened_f, sp.coo_matrix):  # 修正这里，使用公开的 `coo_matrix`
+    elif isinstance(flattened_f, sp.coo_matrix):  # Use the public ``coo_matrix``
         restored_f[mask_3d] = flattened_f.toarray().flatten()
     else:
         restored_f[mask_3d] = flattened_f.flatten()
@@ -116,23 +116,23 @@ def restore_flattened_to_original(flattened_f, original_shape, mask_3d):
 
 def dict_to_numpy_3d(path_weights):
     """
-    将包含键格式为 'w_i_j_k' 的字典转换为 3D NumPy 数组，未被赋值的位置用 0 填充。
+    Convert a dictionary keyed as ``'w_i_j_k'`` into a 3D NumPy array with zeros for missing values.
 
     Args:
-        path_weights (dict): 键格式为 'w_i_j_k' 的字典，值为浮点数。
+        path_weights (dict): Dictionary keyed as ``'w_i_j_k'`` with float values.
 
     Returns:
-        np.ndarray: 一个 3D NumPy 数组，未被赋值的位置用 0 填充。
+        np.ndarray: 3D NumPy array with missing entries filled with zeros.
     """
-    # 提取最大 i, j, k 的索引值，以便初始化数组
+    # Extract the maximum indices to initialize the array
     max_i = max(int(key.split('_')[1]) for key in path_weights.keys()) + 1
     max_j = max(int(key.split('_')[2]) for key in path_weights.keys()) + 1
     max_k = max(int(key.split('_')[3]) for key in path_weights.keys()) + 1
 
-    # 初始化三维数组，使用 0 填充
+    # Initialize the 3D array with zeros
     array = np.zeros((max_i, max_j, max_k))
 
-    # 填充数组
+    # Populate the array
     for key, value in path_weights.items():
         _, i, j, k = key.split('_')
         i, j, k = int(i), int(j), int(k)
@@ -143,26 +143,26 @@ def dict_to_numpy_3d(path_weights):
 
 def numpy_3d_to_dict(array, topology, candidate_path):
     """
-    将 3D NumPy 数组按照指定的 'w_i_j_k' 键格式转换为字典。
-    仅存储非零值的元素。
+    Convert a 3D NumPy array to a dictionary using the ``'w_i_j_k'`` key format.
+    Only non-zero elements are stored.
 
     Args:
-        array (np.ndarray): 3D NumPy 数组。
-        topology: 包含节点数量的拓扑结构对象。
-        candidate_path (dict): 包含每对节点 (i, j) 的候选路径集合。
+        array (np.ndarray): 3D NumPy array.
+        topology: Topology object containing the number of nodes.
+        candidate_path (dict): Candidate path set for each node pair ``(i, j)``.
 
     Returns:
-        dict: 键为 'w_i_j_k' 的字典，值为浮点数，仅包含非零元素。
+        dict: Dictionary keyed as ``'w_i_j_k'`` with float values for non-zero entries.
     """
     path_weights = {}
 
-    # 遍历节点对和路径编号
+    # Iterate over node pairs and path indices
     for i in range(topology.number_of_nodes()):
         for j in range(topology.number_of_nodes()):
             if j != i:
-                num_paths = len(candidate_path[(i, j)])  # 获取从 i 到 j 的路径数
+                num_paths = len(candidate_path[(i, j)])  # Number of paths from i to j
                 for k in range(num_paths):
-                    # if array[i, j, k] != 0:  # 只存储非零元素
+                    # if array[i, j, k] != 0:  # Store only non-zero elements
                     key = f'w_{i}_{j}_{k}'
                     path_weights[key] = array[i, j, k]
 
@@ -170,14 +170,14 @@ def numpy_3d_to_dict(array, topology, candidate_path):
 
 def dict_to_numpy(matrix_dict, N):
     """
-    将字典格式的矩阵转换为numpy格式的矩阵
+    Convert a dictionary-form matrix to a NumPy matrix.
 
     Args:
-        matrix_dict (dict or np.ndarray): 字典格式的矩阵或numpy格式的矩阵
-        N (int): 矩阵的维度
+        matrix_dict (dict or np.ndarray): Matrix provided as a dictionary or NumPy array.
+        N (int): Dimension of the matrix.
 
     Returns:
-        np.ndarray: 转换后的numpy格式的矩阵
+        np.ndarray: Matrix converted to NumPy format.
 
     """
     if isinstance(matrix_dict, np.ndarray):
@@ -186,16 +186,16 @@ def dict_to_numpy(matrix_dict, N):
         dim = len(next(iter(matrix_dict.keys())))
         if dim != 2:
             numpy_matrix = np.zeros((N, N, N))
-            # 遍历字典并填充矩阵
+            # Populate the matrix from the dictionary
             for key, value in matrix_dict.items():
-                i, j, k = key  # 假设字典的键是一个元组(i, j)
+                i, j, k = key  # Assume the dictionary key is a tuple (i, j, k)
                 numpy_matrix[i, j, k] = value
         else:
-            # 创建N x N的全零矩阵
+            # Create an N x N zero matrix
             numpy_matrix = np.zeros((N, N))
-            # 遍历字典并填充矩阵
+            # Populate the matrix from the dictionary
             for key, value in matrix_dict.items():
-                i, j = key  # 假设字典的键是一个元组(i, j)
+                i, j = key  # Assume the dictionary key is a tuple (i, j)
                 numpy_matrix[i, j] = value
 
     return numpy_matrix
@@ -203,24 +203,24 @@ def dict_to_numpy(matrix_dict, N):
 def create_submatrices(original_matrix, n):
     original_matrix = np.array(original_matrix)
 
-    # 获取原矩阵中非零元素的索引
+    # Get indices of non-zero elements in the original matrix
     non_zero_indices = np.argwhere(original_matrix != 0)
 
-    # 如果非零元素的数量少于 n，抛出异常
+    # Raise an error if there are fewer than n non-zero elements
     if len(non_zero_indices) < n:
         raise ValueError("Not enough non-zero elements to create the required submatrices.")
 
-    # 随机打乱非零元素的索引
+    # Shuffle the non-zero indices
     np.random.shuffle(non_zero_indices)
 
-    # 将索引分成 n 组
+    # Split the indices into n groups
     groups = np.array_split(non_zero_indices, n)
 
-    # 初始化子矩阵列表
+    # Initialize the list of submatrices
     submatrices = []
     shape = original_matrix.shape
 
-    # 为每个子矩阵分配一组元素
+    # Assign a group of elements to each submatrix
     for group in groups:
         submatrix = np.zeros(shape, dtype=original_matrix.dtype)
         for idx in group:

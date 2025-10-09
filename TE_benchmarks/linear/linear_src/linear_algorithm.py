@@ -31,7 +31,7 @@ class SSDO(linear_algorithm):
         if self.props.type== "sparse":
             mlu0, path_routing_weight0 = self.routing.rapid_programming_path(peak_demand, self.props.spread, 10000, tol=1e-6)
         else:
-            # # 快速
+            # # Fast
             s_matrix = self.routing.topology.capacity_matrix
             n_matrix = np.ones(s_matrix.shape, dtype=int)
             f = self.routing.initialize_f()
@@ -57,7 +57,7 @@ class POP(linear_algorithm):
         import time
 
         from collections import Counter
-        d_pop_list = create_submatrices(demands, pop_num)  # 将需求划分为子矩阵
+        d_pop_list = create_submatrices(demands, pop_num)  # Split demands into submatrices
         u_list = []
         p_times = []
         for d in d_pop_list:
@@ -66,7 +66,7 @@ class POP(linear_algorithm):
             p_times.append(time.time()-s)
             u_list.append(b)
             
-        p_time = time.time() # 计算总耗时
+        p_time = time.time()  # Track total elapsed time
         u_now1 = sum((Counter(d) for d in u_list), Counter())
         mlu1 = self.routing.get_MLU(demands, u_now1)
         return mlu1, u_now1, max(p_times)+time.time()-p_time

@@ -148,21 +148,21 @@ def numpy_3d_to_dict(array, topology, candidate_path):
 
     Args:
         array (np.ndarray): 3D NumPy array.
-        topology: 包含节点数量的拓扑结构对象。
-        candidate_path (dict): 包含每对节点 (i, j) 的候选路径集合。
+        topology: Topology object containing the number of nodes.
+        candidate_path (dict): Candidate path set for each node pair ``(i, j)``.
 
     Returns:
-        dict: 键为 'w_i_j_k' 的字典，值为浮点数，仅包含非零元素。
+        dict: Dictionary keyed as ``'w_i_j_k'`` with float values containing only non-zero entries.
     """
     path_weights = {}
 
-    # 遍历节点对和路径编号
+    # Iterate over node pairs and path indices
     for i in range(topology.number_of_nodes()):
         for j in range(topology.number_of_nodes()):
             if j != i:
-                num_paths = len(candidate_path[(i, j)])  # 获取从 i 到 j 的路径数
+                num_paths = len(candidate_path[(i, j)])  # Number of paths from i to j
                 for k in range(num_paths):
-                    # if array[i, j, k] != 0:  # 只存储非零元素
+                    # if array[i, j, k] != 0:  # Store only non-zero elements
                     key = f'w_{i}_{j}_{k}'
                     path_weights[key] = array[i, j, k]
 
@@ -170,14 +170,14 @@ def numpy_3d_to_dict(array, topology, candidate_path):
 
 def dict_to_numpy(matrix_dict, N):
     """
-    将字典格式的矩阵转换为numpy格式的矩阵
+    Convert a dictionary-form matrix to a NumPy matrix.
 
     Args:
-        matrix_dict (dict or np.ndarray): 字典格式的矩阵或numpy格式的矩阵
-        N (int): 矩阵的维度
+        matrix_dict (dict or np.ndarray): Matrix provided as a dictionary or NumPy array.
+        N (int): Dimension of the matrix.
 
     Returns:
-        np.ndarray: 转换后的numpy格式的矩阵
+        np.ndarray: Matrix converted to NumPy format.
 
     """
     if isinstance(matrix_dict, np.ndarray):
@@ -186,16 +186,16 @@ def dict_to_numpy(matrix_dict, N):
         dim = len(next(iter(matrix_dict.keys())))
         if dim != 2:
             numpy_matrix = np.zeros((N, N, N))
-            # 遍历字典并填充矩阵
+            # Populate the matrix from the dictionary
             for key, value in matrix_dict.items():
-                i, j, k = key  # 假设字典的键是一个元组(i, j)
+                i, j, k = key  # Assume the dictionary key is a tuple ``(i, j, k)``
                 numpy_matrix[i, j, k] = value
         else:
-            # 创建N x N的全零矩阵
+            # Create an ``N x N`` zero matrix
             numpy_matrix = np.zeros((N, N))
-            # 遍历字典并填充矩阵
+            # Populate the matrix from the dictionary
             for key, value in matrix_dict.items():
-                i, j = key  # 假设字典的键是一个元组(i, j)
+                i, j = key  # Assume the dictionary key is a tuple ``(i, j)``
                 numpy_matrix[i, j] = value
 
     return numpy_matrix
@@ -203,24 +203,24 @@ def dict_to_numpy(matrix_dict, N):
 def create_submatrices(original_matrix, n):
     original_matrix = np.array(original_matrix)
 
-    # 获取原矩阵中非零元素的索引
+    # Get indices of non-zero elements in the original matrix
     non_zero_indices = np.argwhere(original_matrix != 0)
 
-    # 如果非零元素的数量少于 n，抛出异常
+    # Raise an error if there are fewer than ``n`` non-zero elements
     if len(non_zero_indices) < n:
         raise ValueError("Not enough non-zero elements to create the required submatrices.")
 
-    # 随机打乱非零元素的索引
+    # Shuffle the non-zero indices
     np.random.shuffle(non_zero_indices)
 
-    # 将索引分成 n 组
+    # Split indices into ``n`` groups
     groups = np.array_split(non_zero_indices, n)
 
-    # 初始化子矩阵列表
+    # Initialize the list of submatrices
     submatrices = []
     shape = original_matrix.shape
 
-    # 为每个子矩阵分配一组元素
+    # Assign a group of elements to each submatrix
     for group in groups:
         submatrix = np.zeros(shape, dtype=original_matrix.dtype)
         for idx in group:
@@ -281,33 +281,25 @@ def split_until_limit(submatrices, t, n):
 
 
 def update_and_normalize_routing_weights(grouped_paths, path_routing_weight):
-    # 按 SD 对路径权重分组
+    """Zero-out and renormalize path weights grouped by source-destination pairs."""
+
     sd_to_weights = defaultdict(dict)
     for key, weight in path_routing_weight.items():
-        # 解析键格式 "w_src_dst_index"
         _, src, dst, index = key.split('_')
         src, dst, index = int(src), int(dst), int(index)
         sd_to_weights[(src, dst)][index] = weight
 
-    # 更新并归一化每个 SD 的路径权重
     for (src, dst), indices in grouped_paths.items():
-        # 获取当前 SD 的路径权重
         current_weights = sd_to_weights[(src, dst)]
 
-        # 置 0 对应路径权重
         for index in indices:
             current_weights[index] = 0.0
 
-        # 重新归一化剩余路径权重
         total_weight = sum(current_weights.values())
         if total_weight > 0:
             for index in current_weights:
                 current_weights[index] /= total_weight
-        else:
-            # 如果总权重为 0，不再归一化，所有路径保持为 0
-            pass
 
-        # 更新到原始权重字典
         for index, weight in current_weights.items():
             key = f"w_{src}_{dst}_{index}"
             path_routing_weight[key] = weight

@@ -13,17 +13,17 @@ class RouteTool:
     @classmethod
     def calculate_bandwidth_utilization(cls, N, f, traffic_matrix, n_matrix, bandwidth_matrix):
         """
-        计算带宽利用率。
+        Calculate bandwidth utilization.
 
         Args:
-            N (int): 节点数量。
-            f (np.ndarray): 一个形状为(N, N, N)的三维数组，表示节点之间的路径关系。
-            traffic_matrix (dict or np.ndarray): 一个形状为(N, N)的二维数组或字典，表示节点之间的流量矩阵。
-            n_matrix (np.ndarray): 一个形状为(N, N)的二维数组，表示节点之间的连接关系。
-            bandwidth_matrix (dict or np.ndarray): 一个形状为(N, N)的二维数组或字典，表示节点之间的带宽矩阵。
+            N (int): Number of nodes.
+            f (np.ndarray): A ``(N, N, N)`` array describing path relationships between nodes.
+            traffic_matrix (dict or np.ndarray): A ``(N, N)`` array or dictionary describing the traffic matrix.
+            n_matrix (np.ndarray): A ``(N, N)`` array describing connectivity between nodes.
+            bandwidth_matrix (dict or np.ndarray): A ``(N, N)`` array or dictionary describing bandwidth between nodes.
 
         Returns:
-            np.ndarray: 一个形状为(N, N)的二维数组，表示带宽利用率。
+            np.ndarray: A ``(N, N)`` array representing bandwidth utilization.
 
         """
         # Convert n_matrix and bandwidth_matrix to NumPy arrays if they aren't already
@@ -46,15 +46,17 @@ class RouteTool:
     @classmethod
     def update_n_matrix_based_on_utilization(cls, N, R, R_c, n_matrix, utilization):
         """
-        根据带宽利用率更新 n_matrix。
+        Update ``n_matrix`` based on bandwidth utilization.
+
         Args:
-            N (int): 节点数量。
-            R (list or np.ndarray): 一个长度为 N 的列表或数组，表示每个节点的剩余容量。
-            R_c (list or np.ndarray): 一个长度为 N 的列表或数组，表示每个节点的容量。
-            n_matrix (np.ndarray): 一个形状为(N, N)的二维数组，表示节点之间的连接关系。
-            utilization (np.ndarray): 一个形状为(N, N)的二维数组，表示带宽利用率。
+            N (int): Number of nodes.
+            R (list or np.ndarray): Length-``N`` list or array of residual capacity per node.
+            R_c (list or np.ndarray): Length-``N`` list or array of total capacity per node.
+            n_matrix (np.ndarray): ``(N, N)`` array describing connectivity between nodes.
+            utilization (np.ndarray): ``(N, N)`` array of bandwidth utilization.
+
         Returns:
-            无返回值。
+            None.
         """
         flattened_matrix = utilization.flatten()
         sorted_indices = np.argsort(-flattened_matrix)
@@ -73,16 +75,13 @@ class RouteTool:
     @classmethod
     def initialize_f(cls, N, n_matrix):
         """
-        初始化函数，用于生成一个三维数组f，表示节点之间的路径关系。
-
-        Args:
-            无参数。
+        Initialize and return a three-dimensional array ``f`` describing paths between nodes.
 
         Returns:
-            f (np.ndarray): 一个形状为(N, N, N)的三维数组，表示节点之间的路径关系。
+            np.ndarray: A ``(N, N, N)`` array representing the path relationships between nodes.
 
         Raises:
-            无异常抛出。
+            None.
 
         """
         f = np.zeros((N, N, N), dtype=float)
@@ -107,16 +106,16 @@ class RouteTool:
                                 lower_bound=None, target_sum=1,
                                 tol=1e-10):
         """
-        二分搜索最优的 u，使得 np.sum(update_f(utilization, u)) 等于 target_sum。
+        Use binary search to find the optimal ``u`` such that ``np.sum(update_f(utilization, u))`` equals ``target_sum``.
 
-        参数:
-        utilization (numpy.ndarray): 利用率数组。
-        update_f (function): 一个函数，接受 (utilization, u) 作为输入，返回一个与 utilization 相同形状的数组。
-        target_sum (float): 目标和，默认为 1。
-        tol (float): 容忍度，用于停止搜索的条件，默认为 1e-6。
+        Args:
+            utilization (numpy.ndarray): Utilization array.
+            update_f (Callable): Function that accepts ``(utilization, u)`` and returns an array of the same shape.
+            target_sum (float): Target sum, defaults to ``1``.
+            tol (float): Tolerance used to stop the search, defaults to ``1e-6``.
 
-        返回:
-        float: 最优的 u 值。
+        Returns:
+            float: The optimal value of ``u``.
         """
         if upper_bound is None:
             upper_bound = np.max(utilization)
@@ -139,21 +138,21 @@ class RouteTool:
     @classmethod
     def lp_rapid(cls, n_matrix, bandwidth_matrix, traffic_matrix, N, epoch, f, mask_matrix,time_limit, tol=1e-5):
         """
-        通过线性迭代方式快速求解路由矩阵f，并返回f和最大带宽利用率。
+        Quickly solve the routing matrix ``f`` via linear iteration and return ``f`` and the maximum utilization.
 
         Args:
-            n_matrix (np.ndarray): 形状为 (N, N) 的二维数组，表示节点之间的连接关系。
-            bandwidth_matrix (dict or np.ndarray): 形状为 (N, N) 的二维数组或字典，表示节点之间的带宽矩阵。
-            traffic_matrix (dict or np.ndarray): 形状为 (N, N) 的二维数组或字典，表示节点之间的流量矩阵。
-            N (int): 节点总数。
-            epoch (int): 迭代次数。
-            tol (float, optional): 收敛阈值。默认为1e-5。
+            n_matrix (np.ndarray): ``(N, N)`` array describing connectivity between nodes.
+            bandwidth_matrix (dict or np.ndarray): ``(N, N)`` array or dictionary describing link bandwidth.
+            traffic_matrix (dict or np.ndarray): ``(N, N)`` array or dictionary describing traffic between nodes.
+            N (int): Total number of nodes.
+            epoch (int): Number of iterations.
+            tol (float, optional): Convergence threshold, default ``1e-5``.
 
         Returns:
-            Tuple[np.ndarray, float]: 返回求解得到的路由矩阵f和最大带宽利用率。
+            Tuple[np.ndarray, float]: The routing matrix ``f`` and the maximum bandwidth utilization.
 
         Raises:
-            ValueError: 当 traffic_matrix[i, j] 为 0 时，在 update_f 函数内部抛出异常以避免除以零。
+            ValueError: Raised inside ``update_f`` when ``traffic_matrix[i, j]`` is ``0`` to avoid division by zero.
 
         """
 
@@ -161,27 +160,27 @@ class RouteTool:
             if demand[i, j] == 0:
                 f_ij = np.zeros(utilization.shape[0])
                 return f_ij
-            # 计算 f_ij_f 和 f_ij_b
+            # Compute f_ij_f and f_ij_b
             f_ij_f = (u_max_prime - utilization[i, :]) * bandwidth_matrix[i, :] / \
                      demand[i, j]
             f_ij_b = (u_max_prime - utilization[:, j]) * bandwidth_matrix[:, j] / \
                      demand[i, j]
 
-            # 确保 f_ij_f[i] 为 0，f_ij_f[j] 为正无穷
+            # Ensure f_ij_f[i] is 0 and f_ij_f[j] is positive infinity
             f_ij_f[i] = 0
             f_ij_f[j] = float("inf")
 
-            # 计算初始的 f_ij
+            # Compute the initial f_ij
             f_ij = np.minimum(f_ij_f, f_ij_b)
             f_ij = np.maximum(f_ij, 0)
 
-            # 更新 f_ij[j]
+            # Update f_ij[j]
             f_ij[j] = np.maximum((u_max_prime - utilization[i, j]), 0) * bandwidth_matrix[i, j] / \
                       demand[i, j]
             if np.min(f_ij) < 0:
-                # print(1)  # 注释掉调试输出
+                # print(1)  # Debug output disabled
                 pass
-            # 应用在初始化时计算的掩码矩阵
+            # Apply the mask matrix computed during initialization
             f_ij *= mask_matrix[i, j, :]
 
             return f_ij
@@ -189,49 +188,49 @@ class RouteTool:
 
         def get_start_end_array(max_indices, N):
             """
-            根据最大索引数组构建所有需要优化的通信对，并返回通信对列表。
+            Build the communication pairs that require optimization from the maximum indices.
 
             Args:
-                max_indices (np.ndarray): 一个二维数组，每行表示一个最大索引，包含两个元素：起点和终点。
-                N (int): 节点总数。
+                max_indices (np.ndarray): ``(M, 2)`` array of start and end indices.
+                N (int): Total number of nodes.
 
             Returns:
-                list: 所有需要优化的通信对列表，每个通信对是一个包含两个整数的元组，表示起点和终点。
+                list: Communication pairs to optimize, each as ``(start, end)``.
 
             """
-            # 构建所有需要优化的通信对，存在重复通信对
+            # Build all communication pairs that require optimization (pairs can repeat)
             all_points = set(range(N))
             starts = max_indices[:, 0]
             ends = max_indices[:, 1]
             start_counts = Counter(starts)
             end_counts = Counter(ends)
             total_counts = start_counts + end_counts
-            # 合并起点和终点信息，并添加是否是起点的标记
+            # Combine start and end information and mark start nodes
             points_info = []
             for point, count in start_counts.items():
-                points_info.append((count, point, True))  # True 表示是起点
+                points_info.append((count, point, True))  # True indicates a start node
             for point, count in end_counts.items():
-                if point not in [p for _, p, _ in points_info]:  # 避免重复添加同一点
-                    points_info.append((count, point, False))  # False 表示是终点
-            # 按频率排序（降序），如果频率相同，则按是否是起点排序（可以调整以符合你的具体需求）
+                if point not in [p for _, p, _ in points_info]:  # Avoid adding duplicates
+                    points_info.append((count, point, False))  # False indicates an end node
+            # Sort by frequency (descending), breaking ties using the start flag
             points_info.sort(key=lambda x: (-x[0], x[2]), reverse=True)
-            # 创建一个新的字典，包含所有点及其总次数（未出现的点计为0）
+            # Create a dictionary of all nodes and their total counts (defaulting to 0)
             sorted_points_dict = {point: total_counts.get(point, 0) for point in all_points}
-            # 将字典转换为列表，并按总次数降序排序
+            # Convert the dictionary to a list sorted by total counts in descending order
             sorted_points = sorted(sorted_points_dict.items(), key=lambda x: x[1], reverse=True)
             # sorted_points = sorted_points_dict.items()
             sorted_points = [i[0] for i in sorted_points]
             pairs = []
-            # 遍历 points_info 中的每个点信息
+            # Iterate through each point entry
             for info in points_info:
-                _, point, is_start = info  # 解包点、频率（这里未使用）和是否是起点
-                # 生成与其他所有点的配对（不包括自身）
+                _, point, is_start = info  # Unpack the node and whether it is a start node
+                # Generate pairs with all other nodes (excluding itself)
                 for other_point in sorted_points:
-                    if other_point != point:  # 确保不与自己配对
-                        if is_start:     
-                            pairs.append((int(point), int(other_point)))  # 起点在前
+                    if other_point != point:  # Ensure it is not paired with itself
+                        if is_start:
+                            pairs.append((int(point), int(other_point)))  # Start node first
                         else:
-                            pairs.append((int(other_point), int(point)))  # 终点在后（如果需要的话）
+                            pairs.append((int(other_point), int(point)))  # End node second (if needed)
             return pairs
         start_time=time.time()
         mask = (bandwidth_matrix == 0)
@@ -252,7 +251,7 @@ class RouteTool:
                 no_j = (np.arange(N) != j) & ~mask[:, j]
 
                 if np.min(bandwidth_matrix[no_j, j]) == 0 or np.min(bandwidth_matrix[no_i, i]) == 0:
-                    # print(1)  # 注释掉调试输出
+                    # print(1)  # Debug output disabled
                     pass
 
                 utilization[i, no_i] = utilization[i, no_i] - traffic_matrix[i, j] * f[i, j, no_i] / (
@@ -291,17 +290,17 @@ class RouteTool:
     def lp_by_gp(cls, n_matrix, s_matrix, d_wave, N, mask_matrix):
         from gurobipy import Model, GRB, quicksum
         f_d = {}
-        # 初始化模型
+        # Initialize the model
         m = Model("NetworkOptimization")
-        # 变量
-        f = m.addVars(N, N, N, name="f", lb=0)  # 流量分配变量
-        u = m.addVar(name="u")  # 目标变量
+        # Variables
+        f = m.addVars(N, N, N, name="f", lb=0)  # Flow allocation variables
+        u = m.addVar(name="u")  # Objective variable
 
-        # 目标函数
+        # Objective function
         m.setObjective(u, GRB.MINIMIZE)
 
-        # 约束条件（省略了部分与原始代码相同的约束）
-        # 约束
+        # Constraints (omitting portions identical to the original code)
+        # Constraints
 
         for i in range(N):
             for j in range(N):
@@ -312,13 +311,13 @@ class RouteTool:
                         m.addConstr(f[i, j, k] == 0, name=f"f_zero_{i}_{j}_{k}")
                         
 
-        # 流量分配总和约束
+        # Flow conservation constraints
         for i in range(N):
             for j in range(N):
                 if i != j:
                     m.addConstr(quicksum(f[i, j, k] for k in range(N)) == 1, name=f"flow_sum_{i}_{j}")
 
-        # 成本约束（优化后的版本，减少了重复计算）
+        # Cost constraints (optimized to reduce redundant computation)
         cost_sums = {}
         for i in range(N):
             for j in range(N):
@@ -328,12 +327,12 @@ class RouteTool:
                     cost_sums[(i, j)] = outgoing_cost + incoming_cost
                     m.addConstr(cost_sums[(i, j)] <= u * n_matrix[i][j] * s_matrix[i, j], name=f"cost_{i}_{j}")
 
-        # 模型求解
+        # Solve the model
         m.setParam('OutputFlag', 0)
         m.setParam('TimeLimit', 43200 )
         m.optimize()
 
-        # 输出结果
+        # Output results
         if m.SolCount > 0:
             for key, var in f.items():
                 f_d[key] = var.x
@@ -346,35 +345,35 @@ class RouteTool:
     def lp_by_gp_sub(cls, n_matrix, s_matrix, d_wave, N, mask_matrix):
         from gurobipy import Model, GRB, quicksum
         f_d = {}
-        # 初始化模型
+        # Initialize the model
         m = Model("NetworkOptimization")
         non_zero_indices = np.argwhere(d_wave != 0)
-        # 变量
+        # Variables
         name_path_weight = [f'w_{i}_{j}_{k}'
                             for i, j in non_zero_indices
                             for k in range(N)
                             ]
         f = m.addVars(name_path_weight, lb=0, ub=1, vtype=GRB.CONTINUOUS, name='path_weight')
-        # f = m.addVars(N, N, N, name="f", lb=0)  # 流量分配变量
-        u = m.addVar(name="u")  # 目标变量
+        # f = m.addVars(N, N, N, name="f", lb=0)  # Flow allocation variables
+        u = m.addVar(name="u")  # Objective variable
 
-        # 目标函数
+        # Objective function
         m.setObjective(u, GRB.MINIMIZE)
 
-        # 约束条件（省略了部分与原始代码相同的约束）
-        # 约束
+        # Constraints (omitting portions identical to the original code)
+        # Constraints
 
         for i, j in non_zero_indices:
             for k in range(N):
                 if i == j or i == k:
                     m.addConstr(f[f'w_{i}_{j}_{k}'] == 0, name=f"f_zero_{i}_{j}_{k}")
 
-        # 流量分配总和约束
+        # Flow conservation constraints
         for i, j in non_zero_indices:
             if i != j:
                 m.addConstr(quicksum(f[f'w_{i}_{j}_{k}'] for k in range(N)) == 1, name=f"flow_sum_{i}_{j}")
 
-        # 成本约束（优化后的版本，减少了重复计算）
+        # Cost constraints (optimized to reduce redundant computation)
         cost_sums = {}
         for i in range(N):
             for j in range(N):
@@ -386,19 +385,19 @@ class RouteTool:
                     cost_sums[(i, j)] = outgoing_cost + incoming_cost
                     m.addConstr(cost_sums[(i, j)] <= u * n_matrix[i][j] * s_matrix[i, j], name=f"cost_{i}_{j}")
 
-        # 模型求解
+        # Solve the model
         m.setParam('OutputFlag', 0)
         m.optimize()
 
         import re
         pattern = r'w_(\d+)_(\d+)_(\d+)'
-        # 提取 i, j, k
+        # Extract i, j, k
         extracted_values = [re.match(pattern, name).groups() for name in name_path_weight]
 
-        # 将字符串转换为整数
+        # Convert strings to integers
         extracted_values = [(int(i), int(j), int(k)) for i, j, k in extracted_values]
         f_d = np.zeros((N, N, N))
-        # 输出结果
+        # Output results
         if m.status == GRB.OPTIMAL:
             index = 0
             for key, var in f.items():
@@ -422,17 +421,17 @@ class RouteTool:
         d_pop_list = create_submatrices(d_wave, pop_number)
         d_pop_list = split_until_limit(d_pop_list, 0.5, pop_number)
 
-        # 分割 s_matrix
+        # Split s_matrix
         s_pop_list = [s_matrix / pop_number for _ in range(len(d_pop_list))]
 
-        # 准备输入参数
+        # Prepare input parameters
         args_list = [(cls, n_matrix, s_pop_list[i], d_pop_list[i], N) for i in range(len(d_pop_list))]
 
-        # 并行计算
+        # Perform parallel computation
         with ProcessPoolExecutor() as executor:
             results = list(executor.map(process_submatrix, args_list))
 
-        # 收集结果
+        # Collect results
         f_list, u_list = zip(*results)
         f = np.sum(f_list, axis=0)
         utilization = cls.calculate_bandwidth_utilization(N, f, d_wave, n_matrix, s_matrix)
@@ -443,50 +442,50 @@ class RouteTool:
         import time
         import numpy as np
 
-        # 将输入矩阵转为 numpy 格式
+        # Convert input matrices to NumPy arrays
         s_matrix = dict_to_numpy(s_matrix, N)
         d_wave = dict_to_numpy(d_wave, N)
 
-        # 初始化三维流量矩阵 f
-        f_direct = np.zeros((N, N, N))  # 用于保存直连流量
-        f_optimized = np.zeros((N, N, N))  # 用于保存优化流量
+        # Initialize 3D traffic matrices
+        f_direct = np.zeros((N, N, N))  # Store direct traffic
+        f_optimized = np.zeros((N, N, N))  # Store optimized traffic
 
-        # 将需求展平，找出前 p% 的需求
+        # Flatten demands and find the top p%
         flat_indices = np.arange(d_wave.size)
         flat_demands = d_wave.flatten()
 
         top_p_count = int(len(flat_demands) * p / 100)
-        top_p_indices = np.argsort(-flat_demands)[:top_p_count]  # 按需求从大到小排序
+        top_p_indices = np.argsort(-flat_demands)[:top_p_count]  # Sort demands in descending order
 
-        # 构造优化需求矩阵 d_top_p
+        # Build the optimized demand matrix d_top_p
         d_top_p = np.zeros_like(d_wave)
         for idx in top_p_indices:
             i, j = divmod(idx, N)
             d_top_p[i, j] = d_wave[i, j]
 
-        # 构造直连需求矩阵 d_direct
+        # Build the direct demand matrix d_direct
         d_direct = d_wave - d_top_p
 
-        # 优化需求部分
+        # Optimize the selected demands
         start_time = time.time()
-        # f_partial, u = cls.lp_by_gp_sub(n_matrix, s_matrix, d_top_p, N)  # 假设此函数返回三维矩阵 f_partial
+        # f_partial, u = cls.lp_by_gp_sub(n_matrix, s_matrix, d_top_p, N)  # Assume this returns a 3D matrix f_partial
         f_partial, u = cls.lp_by_gp(n_matrix, s_matrix, d_top_p, N, mask_matrix)
-        
+
         # print(f"Optimization Time: {time.time() - start_time}s")
 
-        # 将优化结果赋值给 f_optimized
+        # Assign the optimized results to f_optimized
         f_optimized[:, :, :] = f_partial
 
-        # 处理剩余部分：未优化的需求直接设置为直连流量
+        # Handle the remaining demands by assigning direct traffic
         for i in range(N):
             for j in range(N):
                 if d_direct[i, j] > 0:
-                    f_direct[i, j, j] = 1  # 直连流量写入到 f[i, j, j]
+                    f_direct[i, j, j] = 1  # Write direct traffic into f[i, j, j]
 
-        # 合并优化流量和直连流量
+        # Combine optimized and direct traffic
         f_final = f_optimized + f_direct
 
-        # 计算带宽利用率
+        # Compute bandwidth utilization
         utilization = cls.calculate_bandwidth_utilization(N, f_final, d_wave, n_matrix, s_matrix)
 
         return np.max(utilization), f_final

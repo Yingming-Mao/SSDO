@@ -57,22 +57,22 @@ class POP(linear_algorithm):
         p_times=[]
         from concurrent.futures import ThreadPoolExecutor, as_completed
         import time
-        # 并行函数
+        # Parallel helper function
         def process_pop(d, routing, spread, pop_num):
             p_time = time.time()
             a, b = routing.traffic_engineering_pop(d, spread, pop_num)
             return b, time.time() - p_time
-        # 并行实现
+        # Parallel execution
         u_list = []
         p_times = []
-        # 使用线程池并行化处理
+        # Parallelize processing with a thread pool
         with ThreadPoolExecutor() as executor:
-            # 提交任务
+            # Submit tasks
             future_to_d = {
                 executor.submit(process_pop, d, self.routing, self.props.spread, pop_num): d
                 for d in d_pop_list
             }
-            # 收集结果
+            # Collect results
             for future in as_completed(future_to_d):
                 b, elapsed_time = future.result()
                 u_list.append(b)
@@ -111,9 +111,9 @@ class LP(linear_algorithm):
         path_time = time.time()
         flat_demands = demands.flatten()
         top_p_count = int(len(flat_demands) * p / 100)
-        top_p_indices = np.argsort(-flat_demands)[:top_p_count]  # 按需求从大到小排序
+        top_p_indices = np.argsort(-flat_demands)[:top_p_count]  # Sort demands in descending order
 
-        # 构造优化需求矩阵 d_top_p
+        # Build the optimized demand matrix d_top_p
         d_top_p = np.zeros_like(demands)
         d_top_p[top_p_indices] = demands[top_p_indices]
         mlu1, u_now1 = self.routing.Spread_traffic_engineering(d_top_p, self.props.spread)

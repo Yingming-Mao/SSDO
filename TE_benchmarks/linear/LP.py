@@ -4,21 +4,21 @@ import sys
 # sys.path.append(os.path.join('..','..','..'))
 
 
-# 获取项目根目录
+# Get the project root directory
 # project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 # sys.path.append(project_root)
 
-# 获取当前文件的目录
+# Get the current file directory
 current_dir = os.path.dirname(os.path.abspath(__file__))
 
-# 项目根目录
+# Project root directory
 project_root = os.path.abspath(os.path.join(current_dir, '..', '..'))
 
-# 添加项目根目录到 sys.path
+# Add the project root to sys.path
 if project_root not in sys.path:
     sys.path.append(project_root)
 
-print("sys.path:", sys.path)  # 验证项目根目录是否正确添加
+print("sys.path:", sys.path)  # Verify that the project root was added correctly
 
 
 
@@ -73,26 +73,26 @@ def benchmark(props):
             for path in paths:
                 start, end, index = path[0], path[1], path[2]
                 if (start, end) in candidate_path:
-                    # 使用 set 确保唯一性
+                    # Use a set to ensure uniqueness
                     paths_to_remove.add((start, end, index))
 
-    # 对 paths_to_remove 按 (start, end) 分组并对索引降序排序
+    # Group paths_to_remove by (start, end) and sort indices in descending order
     from collections import defaultdict
     grouped_paths = defaultdict(list)
     for start, end, index in paths_to_remove:
         grouped_paths[(start, end)].append(index)
     
-    # 批量删除路径
+    # Remove paths in batches
     for (start, end), indices in grouped_paths.items():
-        # 按降序排序索引
+        # Sort indices in descending order
         indices.sort(reverse=True)
         for index in indices:
             if (start, end) in candidate_path:
                 try:
                     del candidate_path[(start, end)][index]
-                    print(f"删除路径索引 {index}，位于边 ({start}, {end})")
+                    print(f"Removed path index {index} on edge ({start}, {end})")
                 except ValueError:
-                    print(f"路径索引 {index} 不在 candidate_path 的边 ({start}, {end}) 中")
+                    print(f"Path index {index} not found for edge ({start}, {end}) in candidate_path")
     edge_to_path = Get_edge_to_path(env.G, candidate_path)
     
 
