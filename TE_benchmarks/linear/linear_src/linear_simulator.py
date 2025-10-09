@@ -32,7 +32,7 @@ class Histories(object):
         self.opts = []
         self.htype = htype
 
-        # 并行加载文件
+        # Load files in parallel
         with ThreadPoolExecutor() as executor:
             for fname in tm_files:
                 print(f'[+] Populating Tms for file: {fname}')
@@ -41,11 +41,11 @@ class Histories(object):
 
     def read_opts(self, fname):
         """
-        读取 opt 文件并更新 self.opts
+        Read the opt file and update ``self.opts``.
         """
         opt_file = fname.replace('hist', 'opt')
         try:
-            # 使用 numpy 直接加载并转换类型
+            # Use NumPy to load the file and cast directly
             data = np.loadtxt(opt_file, dtype=np.float64)
             self.opts.extend(data)
         except Exception as e:
@@ -54,12 +54,12 @@ class Histories(object):
 
     def populate_tms(self, fname):
         """
-        读取 hist 文件并解析 tms
+        Read the hist file and parse traffic matrices.
         """
         try:
-            # 使用 numpy 加载整个文件
+            # Use NumPy to load the entire file
             data = np.loadtxt(fname, dtype=np.float64)
-            # 每行是一个流量矩阵，将其展平
+            # Each row is a flattened traffic matrix
             tms = [line.flatten() for line in data]
             self.tms.extend(tms)
         except Exception as e:
@@ -67,7 +67,7 @@ class Histories(object):
 
     def parse_tm_line(self, line):
         """
-        将单行解析为流量矩阵
+        Parse a single line into a traffic matrix.
         """
-        # 使用 numpy 矢量化操作直接解析
+        # Use NumPy vectorized operations to parse directly
         return np.array([float(x) for x in line.split() if x]).flatten()

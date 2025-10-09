@@ -4,21 +4,21 @@ import sys
 # sys.path.append(os.path.join('..','..','..'))
 
 
-# 获取项目根目录
+# Get the project root directory
 # project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 # sys.path.append(project_root)
 
-# 获取当前文件的目录
+# Get the current file directory
 current_dir = os.path.dirname(os.path.abspath(__file__))
 
-# 项目根目录
+# Project root directory
 project_root = os.path.abspath(os.path.join(current_dir, '..', '..'))
 
-# 添加项目根目录到 sys.path
+# Add the project root to sys.path
 if project_root not in sys.path:
     sys.path.append(project_root)
 
-print("sys.path:", sys.path)  # 验证项目根目录是否正确添加
+print("sys.path:", sys.path)  # Verify that the project root was added correctly
 
 
 
@@ -45,52 +45,52 @@ def benchmark(props):
     edge_to_path = Get_edge_to_path(env.G, candidate_path)
     import random
 
-    # 固定种子，确保每次运行时选择的边是相同的
+    # Fix the seed so the same edges are selected each run
     random.seed(42)
 
-    # 找到有路径的边
+    # Find edges that have paths
     has_path_edges = [edge for edge, paths in edge_to_path.items() if paths]
     has_path_edges =[(132,28),(62,154),(154, 76)]
-    # 检查是否有足够的有路径的边
+    # Check whether there are enough edges with paths
     if has_path_edges:
-        # 如果可用边少于 failure_num，只能移除所有相关路径
+        # If fewer edges are available than failure_num, remove all related paths
         n = min(int(props.failure_num), len(has_path_edges))
         
-        # 随机选择 n 条有路径的边
+        # Randomly select n edges with paths
         random_edges = random.sample(has_path_edges, n)
-        print(f"随机选择的 {n} 条有路径的边: {random_edges}")
+        print(f"Randomly selected {n} edges with paths: {random_edges}")
 
-    # 标记需要删除的路径（去重）
+    # Mark paths to remove (deduplicated)
     paths_to_remove = set()
 
     for edge in random_edges:
         if edge in edge_to_path:
-            # 获取通过 edge 的所有路径
+            # Retrieve all paths that traverse the edge
             paths = edge_to_path[edge]
             
             for path in paths:
                 start, end, index = path[0], path[1], path[2]
                 if (start, end) in candidate_path:
-                    # 使用 set 确保唯一性
+                    # Use a set to ensure uniqueness
                     paths_to_remove.add((start, end, index))
 
-    # 对 paths_to_remove 按 (start, end) 分组并对索引降序排序
+    # Group paths_to_remove by (start, end) and sort indices in descending order
     from collections import defaultdict
     grouped_paths = defaultdict(list)
     for start, end, index in paths_to_remove:
         grouped_paths[(start, end)].append(index)
     
-    # 批量删除路径
+    # Remove paths in batches
     for (start, end), indices in grouped_paths.items():
-        # 按降序排序索引
+        # Sort indices in descending order
         indices.sort(reverse=True)
         for index in indices:
             if (start, end) in candidate_path:
                 try:
                     del candidate_path[(start, end)][index]
-                    print(f"删除路径索引 {index}，位于边 ({start}, {end})")
+                    print(f"Removed path index {index} on edge ({start}, {end})")
                 except ValueError:
-                    print(f"路径索引 {index} 不在 candidate_path 的边 ({start}, {end}) 中")
+                    print(f"Path index {index} not found for edge ({start}, {end}) in candidate_path")
     edge_to_path = Get_edge_to_path(env.G, candidate_path)
     if props.failure_num =='0':
         
